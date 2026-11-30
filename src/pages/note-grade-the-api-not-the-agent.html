@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Grade the API, Not the Agent</title>
+    <meta name="description" content="Your API can pass every contract test and still be unusable by an agent. Why API teams should grade their APIs by agent task completion, and what an agent usability report needs to show: the tasks, the stall points, and friction classified API-side versus agent-side." />
+    <link rel="icon" href="/public/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    {{SHARED_HEAD_BLOCK}}
+  </head>
+  <body class="bg-surface-subtle text-text-primary antialiased font-sans">
+    {{HEADER}}
+    <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <article class="rounded-2xl bg-white p-8 shadow-note ring-1 ring-black/5 sm:p-10">
+        <a href="/engineering-notes.html" class="text-sm font-medium text-brand-orange hover:opacity-80">&larr; Back to Engineering Notes</a>
+                <p class="mt-6 text-xs uppercase tracking-[0.24em] text-slate-500">November 29, 2026</p>
+        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">Grade the API, Not the Agent</h1>
+        <p class="mt-6 text-lg leading-8 text-slate-700">Your API can pass every contract test you own and still be unusable by an agent.</p>
+        <p class="mt-4 leading-8 text-slate-700">Together AI just opened Hurdle, a way to test whether coding agents can actually use your API. The idea is simple: give an agent a real task against your API, watch where it gets stuck, and figure out whether the problem is the agent or your docs, your auth flow, and your error messages. (Source: <a href="https://app.alphasignal.ai/c?uid=1sepYCuTnbozLedYL&cid=ea54a22ef2221013&lid=oY3j6juTLVnzM2SB&mid=f8123e26-3b6c-4590-941c-c13c0465591c" class="text-brand-orange hover:opacity-80">https://app.alphasignal.ai/c?uid=1sepYCuTnbozLedYL&cid=ea54a22ef2221013&lid=oY3j6juTLVnzM2SB&mid=f8123e26-3b6c-4590-941c-c13c0465591c</a>)</p>
+        <p class="mt-4 leading-8 text-slate-700">That distinction matters more every month. Agents are becoming a real class of API consumer. When an agent fails against your API today, the default assumption in most teams is that the model messed up. Sometimes it did. But sometimes the agent failed because the API never told it how authentication actually works, returned an error message written for a human skimming a dashboard, or behaved in a way the spec never mentioned. Teams are about to blame agents for failures their own APIs caused, at scale, and they will not have the evidence to tell the difference.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">Schema validity is not usability</h2>
+        <p class="mt-4 leading-8 text-slate-700">The tooling most teams rely on answers a narrow question: does this request and response match the schema? Contract tests, spec linters, and conformance checks are all valuable, and MockForge is an open source mock API generator in Rust, so we live in that world every day. But a schema cannot tell you whether a consumer can figure out your API. It cannot tell you that the one example in your docs uses a deprecated field, that your token endpoint needs a header the spec marks optional, or that your error for a rate limit looks identical to your error for a bad request.</p>
+        <p class="mt-4 leading-8 text-slate-700">A human developer hits those walls and works around them. They search, they guess, they open a support ticket, they read source code. An agent hits the same walls and stalls, retries, or invents a plausible workaround that quietly does the wrong thing. The failure looks like an agent failure. The cause sits in the API.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">What an agent usability report should show</h2>
+        <p class="mt-4 leading-8 text-slate-700">If you grade an API by agent task completion, the report has to be specific enough to act on. A single score is not enough. Here is what we think it needs:</p>
+        <p class="mt-4 leading-8 text-slate-700"><strong>The tasks.</strong> Representative jobs a consumer would actually do with the API, stated plainly, with a clear definition of done. Not schema operations in isolation, but the sequences real integrations perform.</p>
+        <p class="mt-4 leading-8 text-slate-700"><strong>The stall points.</strong> Every place the agent paused, retried, guessed, or failed, with the request and response context attached. A stall without context is an anecdote. A stall with the exact exchange that caused it is a bug report against your docs or your design.</p>
+        <p class="mt-4 leading-8 text-slate-700"><strong>Friction classified by side.</strong> Each stall labeled API-side or agent-side. API-side friction is missing examples, unclear auth, unhelpful errors, and undocumented behavior. Agent-side friction is the model misreading a clear instruction or choosing a poor approach. The classification is the whole point: it tells the API owner what is theirs to fix.</p>
+        <p class="mt-4 leading-8 text-slate-700"><strong>A per-task completion record.</strong> Which tasks finished, which finished with workarounds, and which failed outright, so an API team can track usability across releases the way they track test coverage today.</p>
+        <p class="mt-4 leading-8 text-slate-700">Run that against a mock and you can do it before a single real customer, human or agent, hits the problem. That is the workflow we are building toward. MockForge already has a static side of this: an agent-readiness spec check (issue #1740) that scores an OpenAPI spec before you generate mocks or MCP tools from it. The usability test (issue #1754) is the live counterpart: a reference agent runs real tasks against the mock, and the friction gets recorded and classified.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">The shift underneath</h2>
+        <p class="mt-4 leading-8 text-slate-700">API quality used to mean correct and documented. Agents add a third requirement: legible to a consumer that cannot improvise, cannot ask a coworker, and cannot tell you it is confused. It just fails, or worse, succeeds at the wrong thing.</p>
+        <p class="mt-4 leading-8 text-slate-700">The teams that adapt will stop asking only whether their API is valid, and start asking whether it is usable by the consumers they actually have now. Grade the API. The agent is only the messenger.</p>
+        <div class="mt-8 flex flex-wrap gap-3 text-sm">
+          <a href="https://github.com/SaaSy-Solutions/mockforge/issues/1754" class="inline-flex items-center rounded-xl bg-brand-orange px-4 py-2 font-medium text-white hover:opacity-90 transition">Agent usability test (issue #1754)</a>
+          <a href="https://github.com/SaaSy-Solutions/mockforge/issues/1740" class="inline-flex items-center rounded-xl border border-black/10 px-4 py-2 font-medium text-text-primary hover:bg-black/5 dark:hover:bg-white/10 transition">Agent-readiness spec check (issue #1740)</a>
+          <a href="https://github.com/SaaSy-Solutions/mockforge" class="inline-flex items-center rounded-xl border border-black/10 px-4 py-2 font-medium text-text-primary hover:bg-black/5 dark:hover:bg-white/10 transition">GitHub</a>
+        </div>
+      </article>
+    </main>
+    {{FOOTER}}
+    {{SHELL_SCRIPT}}
+  </body>
+</html>
