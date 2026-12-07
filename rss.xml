@@ -6,7 +6,14 @@
     <atom:link href="https://mockforge.dev/rss.xml" rel="self" type="application/rss+xml" />
     <description>Engineering notes and release deep dives from MockForge.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>State Is the Test: Why Static Mocks Lie to Agents</title>
+      <link>https://mockforge.dev/note-state-is-the-test.html</link>
+      <guid isPermaLink="true">https://mockforge.dev/note-state-is-the-test.html</guid>
+      <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A static mock answers the same way every time, so an agent tested against it branches on a world that never changes. Why stateful simulation, named starting states, a reliable reset, and end state assertions are what make multi step agent workflow tests mean something.</description>
+    </item>
     <item>
       <title>Grade the API, Not the Agent</title>
       <link>https://mockforge.dev/note-grade-the-api-not-the-agent.html</link>
