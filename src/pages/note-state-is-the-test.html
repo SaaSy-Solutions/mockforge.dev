@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>State Is the Test: Why Static Mocks Lie to Agents</title>
+    <meta name="description" content="A static mock answers the same way every time, so an agent tested against it branches on a world that never changes. Why stateful simulation, named starting states, a reliable reset, and end state assertions are what make multi step agent workflow tests mean something." />
+    <link rel="icon" href="/public/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    {{SHARED_HEAD_BLOCK}}
+  </head>
+  <body class="bg-surface-subtle text-text-primary antialiased font-sans">
+    {{HEADER}}
+    <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <article class="rounded-2xl bg-white p-8 shadow-note ring-1 ring-black/5 sm:p-10">
+        <a href="/engineering-notes.html" class="text-sm font-medium text-brand-orange hover:opacity-80">&larr; Back to Engineering Notes</a>
+        <p class="mt-6 text-xs uppercase tracking-[0.24em] text-slate-500">December 7, 2026</p>
+        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">State Is the Test: Why Static Mocks Lie to Agents</h1>
+        <p class="mt-6 text-lg leading-8 text-slate-700">A static mock answers the same way every time. For a simple client that fires one request and renders one response, that is often enough. For an agent, it is a quiet way to make a test prove nothing.</p>
+        <p class="mt-4 leading-8 text-slate-700">WireMock made that case directly in a December 1 post on stateful API simulation for AI agents, and it is worth taking seriously because it names the failure mode precisely. An agent decides its next call from the last answer it received. If that answer is a fixed example, the agent treats it as truth. It may create a record that already exists, report a mismatch that is not there, or take the same branch on every run, not because the workflow is correct, but because the simulated world never changed underneath it.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">The invoice that never appears</h2>
+        <p class="mt-4 leading-8 text-slate-700">The example in the WireMock post is a billing workflow. The agent creates an invoice, then searches for drafts so it can send the right one. Against a static mock, the search always returns the same canned list. The invoice the agent just created is not in it, because nothing was stored. The agent now has to improvise around a world that contradicts its own actions. It might create a second invoice. It might report that creation failed. It might send the wrong draft. None of those outcomes tells you how the agent would behave against a real service.</p>
+        <p class="mt-4 leading-8 text-slate-700">Against a stateful mock, the story changes. The create call stores the invoice. The search returns it. After the agent sends it, a follow up read shows it as sent. The workflow can now run end to end, and, more importantly, it can fail in ways that mean something. If the agent sends the wrong invoice, the state shows it. If it creates a duplicate, the state shows two records where there should be one.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">Starting state is part of the test case</h2>
+        <p class="mt-4 leading-8 text-slate-700">Stateful simulation also changes how a test begins. Real workflows do not all start from an empty system. One run should start with no records at all. Another should start with a draft left behind by an interrupted run. Another should start with a record that looks similar to the target but is not the target. Those starting conditions are where agents make their most expensive mistakes: resuming work that was already done, confusing near matches, or assuming a clean slate that production will never give them.</p>
+        <p class="mt-4 leading-8 text-slate-700">That is why named starting states and a reliable reset between runs matter. A test that cannot be reset cannot be trusted on the second run. A test that always starts empty cannot tell you anything about recovery, retries, or idempotency, which are exactly the behaviors multi step agent workflows depend on.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">Check the records, not the report</h2>
+        <p class="mt-4 leading-8 text-slate-700">The deepest point in the WireMock post is about verification. Agents produce confident summaries of what they did. A summary is not evidence. If a workflow claims it created and sent an invoice, the check that matters is a read back of the simulated system: does the record exist, is it in the sent state, and is there exactly one of it? End state assertions turn an agent demo into an agent test.</p>
+        <p class="mt-4 leading-8 text-slate-700">This is also where static mocks do hidden damage in ordinary API testing, even without agents in the loop. A canned response can prove a client parses a payload. It cannot prove a sequence: create, then list, then update, then read back, with each step seeing the effects of the last. Sequence bugs are the bugs that survive unit tests and arrive in production, where the real service, unlike the mock, remembers everything.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">What this means for mock design</h2>
+        <p class="mt-4 leading-8 text-slate-700">A useful mock for agent work needs four things. First, it needs memory across calls, keyed the way the real service keys its records. Second, it needs named starting states that a test can load in one step. Third, it needs a fast, complete reset, so runs are independent and repeatable. Fourth, it needs its state to be readable at the end, so the test can assert on records instead of trusting logs or agent narration.</p>
+        <p class="mt-4 leading-8 text-slate-700">None of that is exotic. It is what the real service already does. The gap is that many mock setups were built for a simpler era, when the client was a deterministic program following a fixed script. Agents are not fixed scripts. They branch on what they observe, which means the thing they observe has to behave like a system, not a script.</p>
+        <p class="mt-4 leading-8 text-slate-700">MockForge is an open source mock API generator in Rust, and state across calls has been central to how we think about it: mocks that behave like the real service across a workflow, not a pile of canned answers. As agents take on more multi step work against real APIs, that distinction stops being a feature preference. State is not an extra. State is the test.</p>
+        <p class="mt-4 leading-8 text-slate-700">Source: <a href="https://www.wiremock.io/post/stateful-api-simulation-ai-agents" class="text-brand-orange hover:opacity-80">https://www.wiremock.io/post/stateful-api-simulation-ai-agents</a></p>
+      </article>
+    </main>
+    {{FOOTER}}
+    {{SHELL_SCRIPT}}
+  </body>
+</html>
