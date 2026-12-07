@@ -11,6 +11,7 @@ MockForge is an open source mock API generator in Rust, for development and test
 - Configuration: https://docs.mockforge.dev/configuration/environment.html
 - FAQ: https://mockforge.dev/faq.html
 - Pricing: https://mockforge.dev/pricing.html
+- Latest release: v0.3.252 (https://github.com/SaaSy-Solutions/mockforge/releases/tag/v0.3.252)
 
 ## MockForge 0.3.241 managed CVE labs
 

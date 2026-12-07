@@ -2,7 +2,13 @@
 
 > MockForge is an open source mock API generator in Rust. It simulates real backend behavior across 10 protocols — HTTP, gRPC, WebSocket, GraphQL, Kafka, MQTT, AMQP, SMTP, FTP, and TCP — with SOAP/XML APIs supported over the HTTP adapter. Point it at an OpenAPI spec, protobuf, or GraphQL schema and it serves realistic responses with intelligent synthetic data, stateful scenarios, and failure injection. MIT or Apache-2.0 licensed, with an optional cloud offering for hosted mocks.
 
-## MockForge 0.3.241
+## Current release
+
+- Latest release: v0.3.252 (https://github.com/SaaSy-Solutions/mockforge/releases/tag/v0.3.252)
+- Changelog: https://github.com/SaaSy-Solutions/mockforge/blob/main/book/src/reference/changelog.md
+- All releases: https://github.com/SaaSy-Solutions/mockforge/releases
+
+## MockForge 0.3.241: CVE exposure labs
 
 - CVE exposure labs feature page: https://mockforge.dev/cve-exposure-labs.html
 - Release notes: https://mockforge.dev/note-v0-3-241-release.html

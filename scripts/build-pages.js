@@ -25,6 +25,21 @@ const COMPANY_NAME = LEGAL_ENTITY;
 const projectRoot = path.resolve(__dirname, '..');
 const sourceRoot = path.join(projectRoot, 'src', 'pages');
 
+// Newest GitHub release, rendered into the {{LATEST_RELEASE_*}} tags.
+// scripts/sync-latest-release.mjs rewrites the file from the releases API.
+const LATEST_RELEASE = JSON.parse(
+  fs.readFileSync(path.join(projectRoot, 'src', 'data', 'latest-release.json'), 'utf8')
+);
+
+function releaseDate(isoTime) {
+  return new Date(isoTime).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 const args = process.argv.slice(2);
 const flagCheck = args.includes('--check');
 const flagForce = args.includes('--force');
@@ -613,6 +628,9 @@ for (const file of pageFiles) {
   text = text.replace('{{SHELL_SCRIPT}}', renderShellScript());
   text = text.replaceAll('{{LEGAL_ENTITY}}', LEGAL_ENTITY);
   text = text.replaceAll('{{COMPANY_NAME}}', COMPANY_NAME);
+  text = text.replaceAll('{{LATEST_RELEASE_VERSION}}', LATEST_RELEASE.version);
+  text = text.replaceAll('{{LATEST_RELEASE_DATE}}', releaseDate(LATEST_RELEASE.publishedAt));
+  text = text.replaceAll('{{LATEST_RELEASE_URL}}', LATEST_RELEASE.url);
 
   // Inject BlogPosting JSON-LD into note pages so search engines and feed
   // aggregators see structured metadata (title, date, author, publisher).

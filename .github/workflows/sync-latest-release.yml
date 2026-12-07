@@ -1,0 +1,85 @@
+name: Sync latest release
+
+# Keeps the homepage's "Latest release" block and the llms files on the
+# newest release of SaaSy-Solutions/mockforge. When the number has moved, the
+# job regenerates the pages, runs the site's checks, commits the result and
+# deploys it. A push made with GITHUB_TOKEN starts no workflow, which is why
+# the deploy is dispatched here instead of waiting for Deploy Pages.
+
+on:
+  schedule:
+    # Daily. A release lands most days and nothing here is urgent.
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: sync-latest-release
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # No `cache:`: the npm cache was billed GitHub Actions storage
+          # (see .github/scripts/runner_guard.py).
+
+      - run: npm ci
+
+      - name: Move the site to the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/sync-latest-release.mjs
+
+      - name: Count what changed
+        id: sync
+        run: echo "changed=$(git status --porcelain | wc -l)" >> "$GITHUB_OUTPUT"
+
+      - name: Check the rebuilt pages
+        if: steps.sync.outputs.changed != '0'
+        run: |
+          npm test
+          npm run build:site
+          npm run check:links
+
+      - name: Commit and push the update
+        if: steps.sync.outputs.changed != '0'
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./src/data/latest-release.json').version")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -u
+          git commit -m "chore: latest release v${version}"
+          git push origin HEAD:main
+
+      - name: Deploy
+        if: steps.sync.outputs.changed != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-pages.yml --ref main
+
+      - name: Open an issue when the sync fails
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh label create release-sync --color FBCA04 --force \
+            --description "The scheduled latest-release sync needs attention"
+          if [ -z "$(gh issue list --label release-sync --state open --json number --jq '.[].number')" ]; then
+            gh issue create --label release-sync \
+              --title "Latest-release sync failed" \
+              --body "The scheduled job that moves the site to the newest MockForge release failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
