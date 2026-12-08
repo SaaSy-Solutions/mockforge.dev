@@ -4,7 +4,7 @@
 
 ## Current release
 
-- Latest release: v0.3.252 (https://github.com/SaaSy-Solutions/mockforge/releases/tag/v0.3.252)
+- Latest release: v0.3.253 (https://github.com/SaaSy-Solutions/mockforge/releases/tag/v0.3.253)
 - Changelog: https://github.com/SaaSy-Solutions/mockforge/blob/main/book/src/reference/changelog.md
 - All releases: https://github.com/SaaSy-Solutions/mockforge/releases
 
