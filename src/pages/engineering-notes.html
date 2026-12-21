@@ -32,6 +32,15 @@
 
       <section class="mt-10 space-y-6">
         <article class="bg-white rounded-2xl p-6 shadow-soft ring-1 ring-black/5 transition hover:shadow-note hover:-translate-y-0.5">
+          <p class="text-xs uppercase tracking-wide text-slate-500">December 21, 2026</p>
+          <h2 class="mt-2 text-xl font-semibold text-brand-dark">Replay Is the Gate: What a Rust Migration Harness Gets Right About Testing</h2>
+          <p class="mt-3 text-slate-700">Passing tests is not the same as behaving the same. Rust Anything records what the original program actually does and replays those cases against the Rust rewrite, blocking the switch until every case matches. Why recorded behavior, deliberate wildcard handling for volatile values, and a blocking parity gate beat a hand written test suite for migrations.</p>
+          <div class="mt-4 flex gap-4 text-sm">
+            <a href="/note-replay-is-the-gate.html" class="text-brand-orange hover:opacity-80">Read full note</a>
+          </div>
+        </article>
+
+        <article class="bg-white rounded-2xl p-6 shadow-soft ring-1 ring-black/5 transition hover:shadow-note hover:-translate-y-0.5">
           <p class="text-xs uppercase tracking-wide text-slate-500">December 7, 2026</p>
           <h2 class="mt-2 text-xl font-semibold text-brand-dark">State Is the Test: Why Static Mocks Lie to Agents</h2>
           <p class="mt-3 text-slate-700">A static mock answers the same way every time, so an agent tested against it branches on a world that never changes. Why stateful simulation, named starting states, a reliable reset, and end state assertions are what make multi step agent workflow tests mean something.</p>
