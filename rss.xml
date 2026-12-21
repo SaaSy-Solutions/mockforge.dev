@@ -6,7 +6,14 @@
     <atom:link href="https://mockforge.dev/rss.xml" rel="self" type="application/rss+xml" />
     <description>Engineering notes and release deep dives from MockForge.</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 07 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Replay Is the Gate: What a Rust Migration Harness Gets Right About Testing</title>
+      <link>https://mockforge.dev/note-replay-is-the-gate.html</link>
+      <guid isPermaLink="true">https://mockforge.dev/note-replay-is-the-gate.html</guid>
+      <pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Passing tests is not the same as behaving the same. Rust Anything records what the original program actually does and replays those cases against the Rust rewrite, blocking the switch until every case matches. Why recorded behavior, deliberate wildcard handling for volatile values, and a blocking parity gate beat a hand written test suite for migrations.</description>
+    </item>
     <item>
       <title>State Is the Test: Why Static Mocks Lie to Agents</title>
       <link>https://mockforge.dev/note-state-is-the-test.html</link>

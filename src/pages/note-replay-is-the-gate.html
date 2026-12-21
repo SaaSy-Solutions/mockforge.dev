@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Replay Is the Gate: What a Rust Migration Harness Gets Right About Testing</title>
+    <meta name="description" content="Passing tests is not the same as behaving the same. Rust Anything records what the original program actually does and replays those cases against the Rust rewrite, blocking the switch until every case matches. Why recorded behavior, deliberate wildcard handling for volatile values, and a blocking parity gate beat a hand written test suite for migrations." />
+    <link rel="icon" href="/public/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    {{SHARED_HEAD_BLOCK}}
+  </head>
+  <body class="bg-surface-subtle text-text-primary antialiased font-sans">
+    {{HEADER}}
+    <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+      <article class="rounded-2xl bg-white p-8 shadow-note ring-1 ring-black/5 sm:p-10">
+        <a href="/engineering-notes.html" class="text-sm font-medium text-brand-orange hover:opacity-80">&larr; Back to Engineering Notes</a>
+        <p class="mt-6 text-xs uppercase tracking-[0.24em] text-slate-500">December 21, 2026</p>
+        <h1 class="mt-3 text-3xl font-semibold tracking-tight text-brand-ink sm:text-4xl">Replay Is the Gate: What a Rust Migration Harness Gets Right About Testing</h1>
+        <p class="mt-6 text-lg leading-8 text-slate-700">Passing tests is not the same as behaving the same. Every team that has replaced a service, rewritten a component, or swapped a mock for the real thing has learned that sentence the expensive way. The test suite was green. The behavior had quietly moved.</p>
+        <p class="mt-4 leading-8 text-slate-700">Rust Anything, an open source verification harness and MCP server by Erkam Yaman, covered by InfoQ on December 17, 2026, takes that sentence seriously enough to build a gate out of it. Instead of asking whether a Rust rewrite passes a hand written test suite, it records what the original program actually does, then replays those recorded cases against the new implementation and blocks the switch until every case matches.</p>
+        <p class="mt-4 leading-8 text-slate-700">That is a stronger claim than most migration tooling makes, and it is worth understanding why.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">Record what the program does, not what someone remembers</h2>
+        <p class="mt-4 leading-8 text-slate-700">The harness records production inputs, outputs, side effects, and failure modes from an existing application, across twelve languages, and turns those recordings into the acceptance test for the rewrite. On a partial port of Prettier, the generated Rust implementation matched 17,224 of 17,224 recorded runs byte for byte.</p>
+        <p class="mt-4 leading-8 text-slate-700">The number matters less than the method. A hand written test suite encodes what the team remembered to check. A recording encodes what the program actually did, including the odd inputs, the error paths, and the edge cases nobody would have thought to write down. Migrations fail in exactly those forgotten corners. The original system is the only complete specification of itself, and recording is how you get that specification out of it.</p>
+        <p class="mt-4 leading-8 text-slate-700">This is familiar ground for anyone who builds test doubles for a living. A mock built from documentation drifts from the service it imitates. A mock built from recorded traffic starts from observed behavior. The recording is not automatically right, but it is evidence, and evidence beats recollection.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">Knowing what not to compare</h2>
+        <p class="mt-4 leading-8 text-slate-700">The detail that makes the approach credible is the handling of volatile values. Real programs emit timestamps, random identifiers, and other values that change on every run. A naive replay gate would fail constantly on differences that mean nothing, and a gate that fails constantly gets disabled.</p>
+        <p class="mt-4 leading-8 text-slate-700">Rust Anything runs the original program twice and compares those two runs against each other. Values that change between runs of the same original program are treated as wildcards in the comparison against the rewrite, rather than as failures. That one design decision is the difference between a parity gate a team can live with and a flaky gate a team learns to ignore.</p>
+        <p class="mt-4 leading-8 text-slate-700">Anyone who has built record and replay tooling, contract tests, or snapshot testing knows this is where the real work lives. Recording is easy. Deciding which differences are signal and which are noise is the engineering.</p>
+        <h2 class="mt-10 text-2xl font-semibold tracking-tight text-brand-dark">A gate, not a report</h2>
+        <p class="mt-4 leading-8 text-slate-700">The other choice worth copying is that parity is a deployment gate, not a dashboard. The rewrite does not ship until the recorded cases pass at 100 percent. Reports get read once and filed. Gates change behavior, because nobody gets to merge around them on a busy Friday.</p>
+        <p class="mt-4 leading-8 text-slate-700">There are honest limits. Recorded traffic only covers what the original program was actually asked to do, so a rarely used path with no recordings stays unverified. Wildcards, used carelessly, could mask a real difference. And byte for byte parity is the right standard for a transcoding project, while most service replacements need a looser, contract level definition of same behavior. The method travels even when the exact standard does not: record real behavior, decide deliberately what counts as a difference, and make the comparison blocking.</p>
+        <p class="mt-4 leading-8 text-slate-700">That is the standard we try to hold MockForge, an open source mock API generator in Rust, to as well: a test double should be judged by how faithfully it reproduces the behavior that matters, not by how plausible its responses look.</p>
+        <p class="mt-4 leading-8 text-slate-700">Source: <a href="https://www.infoq.com/news/2026/12/automated-rust-transcoding/" class="text-brand-orange hover:opacity-80">https://www.infoq.com/news/2026/12/automated-rust-transcoding/</a></p>
+      </article>
+    </main>
+    {{FOOTER}}
+    {{SHELL_SCRIPT}}
+  </body>
+</html>
